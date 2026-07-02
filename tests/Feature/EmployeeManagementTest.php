@@ -2,93 +2,99 @@
 
 use App\Models\Employee;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class EmployeeManagementTest extends TestCase{
-    use RefreshDatabase;
+uses(RefreshDatabase::class);
 
-    public function test_employee_can_be_created(): void{
+test('test employee can be created', function () {
+  
+    $response = $this->post(route('employees.store'), [
+        'first_name' => 'John',
+        'last_name' => 'Doe',
+        'employee_code' => 'EMP-0001',
+        'position' => 'Frontdesk',
+        'salary' => 1200,
+    ]);
 
-        $response = $this->post(route('employees.store'), [
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'employee_code' => 'EMP-0001',
-            'position' => 'Frontdesk',
-            'salary' => 1200,
-        ]);
+    $response->assertRedirect(route('employees.index'));
 
-        $response->assertRedirect(route('employees.index'));
+    $this->assertDatabaseHas('employees', [
+        'first_name' => 'John',
+        'last_name' => 'Doe',
+        'employee_code' => 'EMP-0001',
+        'position' => 'Frontdesk',
 
-        $this->assertDatabaseHas('employees', [
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'employee_code' => 'EMP-0001',
-            'position' => 'Frontdesk',
-
-        ]);
-
-    }
-    public function test_employee_requires_valid_data(): void{
-
-        $response = $this->post(route('employees.store'), [
-            'first_name' => '',
-            'last_name' => '',
-            'employee_code' => '',
-            'position' => '',
-            'salary' => ''
-
-        ]);
-        
-        $response->assertSessionHasErrors([
-            'first_name',
-            'last_name',
-            'employee_code',
-            'position', 
-            'salary',
-
-        ]);
-
-    }
+    ]);
+    
+});
 
 
-    public function test_employee_can_be_updated():void{
-        $employee = Employee::factory()->create([
-            'employee_code' => 'EMP-0002',
-        
-        ]);
+test('test employee requires valid data', function () {
+   
+    $response = $this->post(route('employees.store'), [
+        'first_name' => '',
+        'last_name' => '',
+        'employee_code' => '',
+        'position' => '',
+        'salary' => ''
 
-        $response = $this->put(route('employees.update', $employee), [
-            'first_name' => 'Jane',
-            'last_name' => 'Smith',
-            'employee_code' => 'EMP-0002',
-            'position' => 'Manager',
-            'salary' => 30000
+    ]);
+    
+    $response->assertSessionHasErrors([
+        'first_name',
+        'last_name',
+        'employee_code',
+        'position', 
+        'salary',
 
-        ]);
+    ]);
+    
+});
 
-        $response->assertRedirect(route('employees.index'));
 
-        $this->assertDatabaseHas('employees', [
-            'id' => $employee->id,
-            'first_name' => 'Jane',
-            'last_name' => 'Smith',
-            'position' => 'Manager',
+test('test employee can be updated', function () {
+   
+   
+    $employee = Employee::factory()->create([
+        'employee_code' => 'EMP-0002',
+    
+    ]);
 
-        ]);
+    $response = $this->put(route('employees.update', $employee), [
+        'first_name' => 'Jane',
+        'last_name' => 'Smith',
+        'employee_code' => 'EMP-0002',
+        'position' => 'Manager',
+        'salary' => 30000
 
-    }
+    ]);
 
-    public function test_employee_can_be_deleted():void{
-        $employee = Employee::factory()->create();
+    $response->assertRedirect(route('employees.index'));
 
-        $response = $this->delete(route('employees.destroy', $employee));
+    $this->assertDatabaseHas('employees', [
+        'id' => $employee->id,
+        'first_name' => 'Jane',
+        'last_name' => 'Smith',
+        'position' => 'Manager',
 
-        $response->assertRedirect(route('employees.index'));
+    ]);
 
-        $this->assertDatabaseMissing('employees',[
-            'id' => $employee->id,
-        ]);
+    
+});
 
-    }
 
-}
+test('test employee can be deleted', function () {
+   
+   
+    $employee = Employee::factory()->create();
+
+    $response = $this->delete(route('employees.destroy', $employee));
+
+    $response->assertRedirect(route('employees.index'));
+
+    $this->assertDatabaseMissing('employees',[
+        'id' => $employee->id,
+    ]);
+
+});
+
+
